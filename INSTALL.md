@@ -80,10 +80,17 @@ Grant these permissions under **System Settings → Privacy & Security**:
   - Full desktop control (typing, clicking, screenshots, window focus) works on **X11**.
   - On **Wayland**, the OS blocks synthetic input and screen capture across apps by design; voice, memory, web search, and app launching still work. Switch to an **Xorg** session at login if you need full desktop control.
 - **Recommended System Tools** (install with your package manager):
-  - **Ubuntu / Debian**:
+  - **Kali Linux / Ubuntu / Debian**:
     ```bash
-    sudo apt install xdotool wmctrl pulseaudio-utils brightnessctl xdg-utils
+    sudo apt update
+    sudo apt install -y git python3 python3-venv python3-pip \
+      libportaudio2 libxcb-cursor0 libgl1 \
+      xdotool wmctrl pulseaudio-utils brightnessctl xdg-utils
     ```
+    > **Kali Linux tip:** Kali's default **Xfce** desktop uses **X11**, where full keyboard/mouse control, screenshots, and window management work out of the box. If Playwright reports missing browser shared libraries, run:
+    > ```bash
+    > python -m playwright install-deps
+    > ```
   - **Fedora**:
     ```bash
     sudo dnf install xdotool wmctrl pulseaudio-utils brightnessctl xdg-utils
