@@ -3,10 +3,12 @@ name: Build Android APK (Flutter)
 on:
   push:
     branches: [ main ]
-    paths:
-      - "mobile/jarvis_android/**"
-      - ".github/workflows/build-android-apk.yml"
+    tags:
+      - "v*"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -45,3 +47,11 @@ jobs:
         with:
           name: jarvis-android-apk
           path: mobile/jarvis_android/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            mobile/jarvis_android/build/app/outputs/flutter-apk/app-release.apk
