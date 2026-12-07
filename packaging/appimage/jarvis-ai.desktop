@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Jarvis AI
+Comment=Cross-Platform Personal AI Assistant (Mark LVIII)
+Exec=jarvis-ai
+Icon=jarvis
+Categories=Utility;AudioVideo;
+Terminal=false

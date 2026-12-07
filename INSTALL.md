@@ -150,3 +150,22 @@ Output APK: `mobile/jarvis_android/build/app/outputs/flutter-apk/app-release.apk
 
 ### Build APK on GitHub Actions (No Local Flutter Required)
 Open the **Actions** tab in your GitHub repository → **Build Android APK (Flutter)** → **Run workflow** (or push changes under `mobile/jarvis_android/`) to download `jarvis-android-apk`.
+
+---
+
+## 9. Linux AppImage (`JarvisAI-x86_64.AppImage`)
+
+### Run Prebuilt AppImage (Ubuntu / Debian / Kali Linux)
+Download `JarvisAI-x86_64.AppImage` from the **Releases** page (or **Actions → Build Linux AppImage**), then run:
+```bash
+chmod +x JarvisAI-x86_64.AppImage
+./JarvisAI-x86_64.AppImage
+```
+*(If your distro does not have FUSE2 installed, run `./JarvisAI-x86_64.AppImage --appimage-extract-and-run` or `sudo apt install libfuse2`.)*
+
+### Build the AppImage Locally on Linux
+```bash
+chmod +x packaging/appimage/build_appimage.sh
+./packaging/appimage/build_appimage.sh
+```
+Output: `dist/JarvisAI-x86_64.AppImage`.
