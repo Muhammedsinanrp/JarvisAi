@@ -48,3 +48,11 @@ desktop.ini
 logs/
 downloads/
 screenshots/
+
+# ── Flutter / Android build artifacts ─────────────────────────────────────────
+mobile/jarvis_android/build/
+mobile/jarvis_android/.dart_tool/
+mobile/jarvis_android/.flutter-plugins
+mobile/jarvis_android/.flutter-plugins-dependencies
+mobile/jarvis_android/android/local.properties
+mobile/jarvis_android/android/.gradle/

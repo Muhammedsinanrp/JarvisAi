@@ -132,3 +132,21 @@ You can reopen the wizard anytime from **⚙ SETUP → 🛠 SYSTEM SETUP WIZARD*
   Run `python -m playwright install chromium firefox`.
 - **Multiple Python versions on Windows**:
   Run explicitly with Python 3.12: `py -3.12 setup.py` and `py -3.12 main.py`.
+
+---
+
+## 8. Android APK Companion App (Flutter)
+
+The repository includes a Flutter Android companion app in `mobile/jarvis_android/` that connects to Jarvis Desktop's Remote Control server (`dashboard/server.py`).
+
+### Build APK Locally
+Requires **Flutter SDK** (`>= 3.3.0` Dart), **Java 17**, and **Android SDK**:
+```bash
+cd mobile/jarvis_android
+flutter pub get
+flutter build apk --release
+```
+Output APK: `mobile/jarvis_android/build/app/outputs/flutter-apk/app-release.apk`.
+
+### Build APK on GitHub Actions (No Local Flutter Required)
+Open the **Actions** tab in your GitHub repository → **Build Android APK (Flutter)** → **Run workflow** (or push changes under `mobile/jarvis_android/`) to download `jarvis-android-apk`.
