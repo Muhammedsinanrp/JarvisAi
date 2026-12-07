@@ -12,7 +12,7 @@ class ConnectScreen extends StatefulWidget {
 }
 
 class _ConnectScreenState extends State<ConnectScreen> {
-  final _urlCtrl = TextEditingController(text: 'https://192.168.1.100:8001');
+  final _urlCtrl = TextEditingController(text: 'https://192.168.1.5:8001');
   final _pinCtrl = TextEditingController();
   bool _allowSelfSigned = true;
   bool _loading = false;
@@ -134,7 +134,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
                       keyboardType: TextInputType.url,
                       style: const TextStyle(color: Color(0xFF8FFCFF)),
                       decoration: const InputDecoration(
-                        hintText: 'https://192.168.1.100:8001',
+                        hintText: 'https://192.168.1.5:8001',
                         hintStyle: TextStyle(color: Color(0xFF3A8A9A)),
                         filled: true,
                         fillColor: Color(0xFF00060A),
