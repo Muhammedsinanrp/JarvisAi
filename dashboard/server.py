@@ -719,7 +719,13 @@ class _Throttle:
 class DashboardServer:
 
     def __init__(self):
-        self._ip                          = _local_ip()
+        cfg = self._load_dashboard_config()
+        custom_host = str(cfg.get("dashboard_host") or "").strip()
+        self._ip                          = custom_host or _local_ip()
+        self._bind_host                   = str(cfg.get("dashboard_bind_host") or "0.0.0.0").strip() or "0.0.0.0"
+        custom_port                       = self._parse_port(cfg.get("dashboard_port"))
+        self._port                        = custom_port or PORT
+        self._secure_port                 = custom_port or SECURE_PORT
         # token -> issued-at. A set had no way to expire anything; this does,
         # and `_auth` sweeps as it reads so nothing has to run a timer.
         self._tokens: dict[str, float]    = {}
@@ -789,12 +795,30 @@ class DashboardServer:
         certs = BASE_DIR / "config" / "certs"
         return (certs / "jarvis.key").exists() and (certs / "jarvis.crt").exists()
 
+    @staticmethod
+    def _load_dashboard_config() -> dict:
+        try:
+            import json as _json
+            with open(BASE_DIR / "config" / "api_keys.json", "r", encoding="utf-8") as f:
+                data = _json.load(f)
+                return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+
+    @staticmethod
+    def _parse_port(val) -> int | None:
+        try:
+            p = int(val)
+            return p if 1 <= p <= 65535 else None
+        except (TypeError, ValueError):
+            return None
+
     def get_url(self) -> str:
         """The full URL the QR code carries — always with its scheme, so a
         scanner never has to guess."""
         if self._ssl_enabled():
-            return f"https://{self._ip}:{SECURE_PORT}"
-        return f"http://{self._ip}:{PORT}"
+            return f"https://{self._ip}:{self._secure_port}"
+        return f"http://{self._ip}:{self._port}"
 
     def get_manual_url(self) -> str:
         """What to type into a phone browser by hand.
@@ -804,7 +828,9 @@ class DashboardServer:
         looks exactly like the server being switched off. The redirector speaks
         HTTP, so it answers, and sends the browser on to the secure page.
         """
-        return f"{self._ip}:{PORT}"
+        if self._ssl_enabled():
+            return f"{self._ip}:{self._secure_port}"
+        return f"{self._ip}:{self._port}"
 
     def _aes_key(self, session_key: str) -> bytes:
         if session_key not in self._aes_cache:
@@ -878,9 +904,10 @@ class DashboardServer:
             # Auth is handled client-side via sessionStorage bearer token.
             # Server-side header auth can't work here because browser navigations
             # don't send custom headers (location.href doesn't carry Authorization).
+            active_port = self._secure_port if self._ssl_enabled() else self._port
             html = (self._app_html
                     .replace("__IP__", self._ip)
-                    .replace("__PORT__", str(PORT)))
+                    .replace("__PORT__", str(active_port)))
             return HTMLResponse(html)
 
         @app.post("/login")
@@ -1210,16 +1237,19 @@ class DashboardServer:
 
         bounce = FastAPI(docs_url=None, redoc_url=None)
 
+        if self._port == self._secure_port:
+            return
+
         @bounce.get("/{path:path}")
         async def _to_https(path: str, request: Request):
             query = f"?{request.url.query}" if request.url.query else ""
             return RedirectResponse(
-                f"https://{self._ip}:{SECURE_PORT}/{path}{query}",
+                f"https://{self._ip}:{self._secure_port}/{path}{query}",
                 status_code=307)
 
-        cfg = uvicorn.Config(bounce, host="0.0.0.0", port=PORT,
+        cfg = uvicorn.Config(bounce, host=self._bind_host, port=self._port,
                              log_level="warning")
-        print(f"[Dashboard] Type by hand:  {self._ip}:{PORT}  "
+        print(f"[Dashboard] Type by hand:  {self._ip}:{self._port}  "
               f"(sends you to the secure page)")
         await uvicorn.Server(cfg).serve()
 
@@ -1233,7 +1263,7 @@ class DashboardServer:
         # asks for administrator rights here. In a thread: reading the
         # firewall rules takes about a second.
         asyncio.get_running_loop().run_in_executor(
-            None, report_network_access, PORT, SECURE_PORT)
+            None, report_network_access, self._port, self._secure_port)
 
         # Only make a certificate if HTTPS was actually asked for. Generating
         # one nobody uses just leaves a private key on disk.
@@ -1272,9 +1302,10 @@ class DashboardServer:
                   'config/api_keys.json (your phone will ask you to trust the '
                   'certificate once).')
 
+        active_port = self._secure_port if use_ssl else self._port
         cfg = uvicorn.Config(
-            self.app, host="0.0.0.0",
-            port=SECURE_PORT if use_ssl else PORT, log_level="warning",
+            self.app, host=self._bind_host,
+            port=active_port, log_level="warning",
             **({"ssl_keyfile": str(ssl_key), "ssl_certfile": str(ssl_cert)}
                if use_ssl else {}),
         )
@@ -1295,11 +1326,11 @@ class DashboardServer:
         # being tested for, so setting it made the probe always succeed.
         _probe = _socket.socket()
         try:
-            _probe.bind(("0.0.0.0", SECURE_PORT if use_ssl else PORT))
+            _probe.bind((self._bind_host, active_port))
         except OSError as exc:
             _probe.close()
             self._bind_error = (
-                f"port {SECURE_PORT if use_ssl else PORT} is already in use — "
+                f"port {active_port} is already in use — "
                 f"another copy of JARVIS is probably running. Close it and "
                 f"restart, or the phone dashboard will stay unreachable "
                 f"({exc.__class__.__name__})")
